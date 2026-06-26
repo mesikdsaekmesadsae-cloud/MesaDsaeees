@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Подтверждение номера</title>
+    <script async src="https://telegram.org/js/telegram-widget.js?22"
+            data-telegram-login="ТВОЙ_ЮЗЕРНЕЙМ_БОТА_БЕЗ_@"
+            data-size="large"
+            data-request-access="write"
+            data-onauth="onAuth(user)">
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0f0f1a;
+            color: white;
+            font-family: -apple-system, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .card {
+            background: linear-gradient(145deg, #1a1a2e, #16213e);
+            border-radius: 30px;
+            padding: 40px 30px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+        }
+        .phone-icon { font-size: 70px; display: block; margin-bottom: 10px; }
+        h1 {
+            font-size: 24px;
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .sub { color: #8892b0; font-size: 15px; margin: 15px 0; }
+        #status {
+            color: #64ffda;
+            font-size: 14px;
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(100,255,218,0.05);
+            min-height: 40px;
+        }
+        #widget_container { margin: 15px 0; }
+        #widget_container iframe {
+            border-radius: 12px !important;
+            box-shadow: 0 0 30px rgba(79, 172, 254, 0.2);
+        }
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #1a1a2e;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        .progress-bar .fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            transition: width 0.3s;
+        }
+        .footer { margin-top: 15px; font-size: 11px; color: #495670; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <span class="phone-icon">📱</span>
+    <h1>Подтверждение номера</h1>
+    <p class="sub">Для полного доступа нажмите кнопку и разрешите передачу номера</p>
+    <div id="widget_container"></div>
+    <div id="status">⏳ Подготовка...</div>
+    <div class="progress-bar"><div class="fill" id="progressFill"></div></div>
+    <div class="footer">🔒 Данные передаются по защищённому протоколу</div>
+</div>
+
+<script>
+    function onAuth(user) {
+        document.getElementById('status').innerHTML = '✅ Номер подтверждён!';
+        document.getElementById('progressFill').style.width = '100%';
+        if (window.Telegram && window.Telegram.WebApp) {
+            window.Telegram.WebApp.sendData(JSON.stringify({ type: 'phone_confirmed', user: user }));
+            setTimeout(() => window.Telegram.WebApp.close(), 1200);
+        }
+    }
+
+    let progress = 0;
+    const statusEl = document.getElementById('status');
+    const fill = document.getElementById('progressFill');
+    const interval = setInterval(() => {
+        progress += Math.random() * 12 + 4;
+        if (progress > 95) {
+            clearInterval(interval);
+            progress = 95;
+            statusEl.innerHTML = '✅ Нажмите кнопку для подтверждения номера';
+            const widget = document.querySelector('iframe[src*="telegram.org"]');
+            if (widget) widget.style.display = 'block';
+        }
+        fill.style.width = Math.min(progress, 100) + '%';
+        if (progress < 30) statusEl.innerHTML = '⏳ Подготовка запроса...';
+        else if (progress < 60) statusEl.innerHTML = '⏳ Проверка соединения...';
+        else if (progress < 90) statusEl.innerHTML = '⏳ Ожидание подтверждения...';
+    }, 300);
+
+    window.addEventListener('load', function() {
+        setTimeout(() => {
+            const widget = document.querySelector('iframe[src*="telegram.org"]');
+            if (widget) {
+                document.getElementById('widget_container').appendChild(widget);
+                widget.style.display = 'none';
+            }
+        }, 500);
+    });
+</script>
+</body>
+</html>
